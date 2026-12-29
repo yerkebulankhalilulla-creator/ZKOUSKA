@@ -1,65 +1,115 @@
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
 #include <ctype.h>
 
-
-typedef struct Student
+typedef struct student
 {
-    char x;
+    char op;
     char jmeno1[33];
     char jmeno2[33];
     char jmeno3[33];
-    int pocetJmen;
-    
-} Student;
+} student;
 
-
-void chyba(Student *sum)
+void chyba(student *sum)
 {
     printf("Nespravny vstup.\n");
     free(sum);
     exit(1);
 }
 
-
-int ChechJ(Student *sum, int len, char jmeno1, 
-          char jmeno2, char jmeno3)
-
-{
-    for (int i = 0; i < len; ++i)
-    {  
-        if ((Ialpha)sum[i].jmeno1 == jmeno1)
-        
-    }
-}
-
-
-
-
-
-
 int main()
 {
-    Student *sum = NULL;
+    student *sum = NULL;
     int len = 0;
-    Student current;
+    int cap = 1;
 
+    int seenP = 0;
 
-    if (scanf(" %c:", &current.x) != 1 
-    || (current.x != 'P' && current.x != 'R'))
+    student current;
+    char line[256];
+
+    while (fgets(line, sizeof(line), stdin))
     {
-        chyba(sum);
+        // Kontrola operace
+        if (line[0] != 'P' && line[0] != 'R')
+            chyba(sum);
+
+        current.op = line[0];
+
+        // Kontrola pořadí R a P
+        if (current.op == 'R' && seenP == 1)
+            chyba(sum);
+
+        if (current.op == 'P')
+            seenP = 1;
+
+        // Kontrola formátu
+        if (line[1] != ':')
+            chyba(sum);
+
+        if (line[2] != ' ')
+            chyba(sum);
+
+        if (line[3] == '\n' || line[3] == '\0')
+            chyba(sum);
+
+        // Vymazání nepovinných jmen
+        current.jmeno2[0] = '\0';
+        current.jmeno3[0] = '\0';
+
+        // První jméno
+        char *token = strtok(line + 3, " \n");
+
+        if (token == NULL || strlen(token) > 32)
+            chyba(sum);
+
+        strcpy(current.jmeno1, token);
+
+        // Druhé jméno
+        token = strtok(NULL, " \n");
+
+        if (token != NULL)
+        {
+            if (strlen(token) > 32)
+                chyba(sum);
+
+            strcpy(current.jmeno2, token);
+        }
+
+        // Třetí jméno
+        token = strtok(NULL, " \n");
+
+        if (token != NULL)
+        {
+            if (strlen(token) > 32)
+                chyba(sum);
+
+            strcpy(current.jmeno3, token);
+        }
+
+        // Kontrola čtvrtého jména
+        token = strtok(NULL, " \n");
+
+        if (token != NULL)
+            chyba(sum);
+
+        // Uložení do dynamického pole
+        if (len == cap)
+        {
+            cap *= 2;
+
+            student *tmp = realloc(sum, cap * sizeof(student));
+
+            if (tmp == NULL)
+                chyba(sum);
+
+            sum = tmp;
+        }
+
+        sum[len++] = current;
     }
 
-    if (scanf("%32s %32s %32s",
-    current.jmeno1, current.jmeno2,
-    current.jmeno3) != 3 )
-    {
-        chyba(sum);
-    }
-
-    
-
-
-}
+    free(sum);
+    return 0;
+} 
